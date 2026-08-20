@@ -1,0 +1,78 @@
+
+#include <iostream>
+#include <cassert>
+#include <stdexcept>
+#include <string>
+#include "../core/stack.hpp"
+
+void testChecklistRequirements() {
+    core::Stack<int, 10> s;
+
+    // 1. Push 1, 2, 3 -> peek() thấy 3 -> pop() ra 3, 2, 1
+    s.push(1);
+    s.push(2);
+    s.push(3);
+    assert(s.peek() == 3);
+
+    std::cout << "[INFO] Popping sequence: ";
+    int expected = 3;
+    while (!s.isEmpty()) {
+        std::cout << s.peek() << " ";
+        assert(s.peek() == expected);
+        s.pop();
+        expected--;
+    }
+    std::cout << "\n";
+    assert(s.isEmpty());
+    std::cout << "[PASS] Checklist: LIFO order 1, 2, 3 verified.\n";
+
+    // 2. Test ném ngoại lệ khi peek()/pop() trên stack rỗng
+    bool caughtPeek = false;
+    try {
+        s.peek();
+    } catch (const std::underflow_error&) {
+        caughtPeek = true;
+    }
+    assert(caughtPeek);
+
+    bool caughtPop = false;
+    try {
+        s.pop();
+    } catch (const std::underflow_error&) {
+        caughtPop = true;
+    }
+    assert(caughtPop);
+    std::cout << "[PASS] Checklist: Exception throwing on empty stack verified.\n";
+}
+
+void testNonThrowingPopAndTop() {
+    core::Stack<int, 3> fastStack;
+    int outVal = 0;
+
+    // Test non-throwing pop khi stack rỗng
+    assert(!fastStack.pop(outVal));
+
+    fastStack.push(42);
+    assert(fastStack.pop(outVal));
+    assert(outVal == 42);
+    assert(fastStack.isEmpty());
+
+    // Test top() và peek()
+    fastStack.push(99);
+    assert(fastStack.top() == 99);
+    assert(fastStack.peek() == 99);
+
+    std::cout << "[PASS] Non-throwing pop & top/peek aliases\n";
+}
+
+int main() {
+    std::cout << "=========================================\n";
+    std::cout << "        RUNNING CORE STACK TESTS         \n";
+    std::cout << "=========================================\n";
+
+    testChecklistRequirements();
+    testNonThrowingPopAndTop();
+
+    std::cout << "ALL STACK TESTS PASSED SUCCESSFULLY!\n";
+    return 0;
+}
