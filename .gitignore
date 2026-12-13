@@ -1,0 +1,25 @@
+# build outputs
+build/
+cmake-build-*/
+*.exe
+*.o
+*.obj
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# editor / OS
+.vscode/
+.vs/
+.idea/
+Thumbs.db
+
+# data: only small samples are committed; large data is generated with a fixed seed
+data/*
+!data/.gitkeep
+!data/sample_1000.csv
+
+# generated results: keep the folder, ignore bulky raw runs if you wish (edit as needed)
