@@ -240,9 +240,11 @@ gh pr create --fill
 ```powershell
 # C++
 cd cpp
-cmake -S . -B build
+cmake -S . -B build -G "MinGW Makefiles"
 cmake --build build
-./build/topic10 --algo quick --pivot median3 --input ../data/sample_1000.csv --output ../results/out.csv
+.\build\topic10.exe --list
+.\build\topic10.exe --algo std --input ..\docs\example_input.csv --output ..\results\out.csv
+.\build\topic10.exe --algo std --input ..\docs\example_input.csv --benchmark --runs 5
 
 # Python
 cd python
