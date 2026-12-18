@@ -49,7 +49,7 @@ bool hasForbiddenChar(const std::string& s) {
 
 }  // namespace
 
-// Time O(L) (one pass over the text), Space O(1).
+// Time O(L) (one pass over the text), Space O(L).
 // Hand-written on purpose: std::stod would give 9.2 as a binary fraction; here 9.2 is exactly 920.
 bool parseHundredths(const std::string& text, int& out) {
     const std::string s = trim(text);
