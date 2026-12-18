@@ -3,13 +3,14 @@
 
 // Time: O(1) for fixed-size test data | Space: O(1)
 Record makeRecord(const char* id, const char* name,
-                  double score, double math) {
+                  int toan, int ly, int hoa) {
     Record r;
 
     r.sbd = id;
     r.name = name;
-    r.diem_xet_tuyen = score;
-    r.toan = math;
+    r.score[TOAN] = toan;
+    r.score[LY] = ly;
+    r.score[HOA] = hoa;
 
     return r;
 }
@@ -36,7 +37,7 @@ int main() {
     );
 
     // Test 2: Single element
-    Record one = makeRecord("01000001", "An", 24, 7);
+    Record one = makeRecord("01000001", "An", 700, 800, 900);
 
     mergeSort(&one, 1, c);
 
@@ -47,8 +48,8 @@ int main() {
 
     // Test 3: Admission score priority
     Record pair[] = {
-        makeRecord("01000001", "An", 24, 10),
-        makeRecord("01000002", "Binh", 25, 7)
+        makeRecord("01000001", "An", 1000, 700, 700),
+        makeRecord("01000002", "Binh", 700, 900, 900)
     };
 
     mergeSort(pair, 2, c);
@@ -67,11 +68,11 @@ int main() {
 
     // Test 5: Multi-key sorting
     Record a[] = {
-        makeRecord("01000002", "Z", 25, 8),
-        makeRecord("01000001", "Lan", 25, 7),
-        makeRecord("01000009", "Minh", 26, 6),
-        makeRecord("01000002", "A", 25, 8),
-        makeRecord("01000001", "Hoa", 25, 8)
+        makeRecord("01000002", "Z", 800, 800, 900),
+        makeRecord("01000001", "Lan", 700, 900, 900),
+        makeRecord("01000009", "Minh", 600, 1000, 1000),
+        makeRecord("01000002", "A", 800, 800, 900),
+        makeRecord("01000001", "Hoa", 800, 800, 900)
     };
 
     c = Counters{};

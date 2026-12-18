@@ -1,13 +1,16 @@
 #include "../include/sorts_fast.h"
 #include <vector>
 
-// Time: O(1) for fixed-width IDs | Space: O(1)
+// Time: O(1) | Space: O(1)
 bool ranksBefore(const Record& a, const Record& b) {
-    if (a.diem_xet_tuyen != b.diem_xet_tuyen)
-        return a.diem_xet_tuyen > b.diem_xet_tuyen;
+    int scoreA = diemXetTuyen(a);
+    int scoreB = diemXetTuyen(b);
 
-    if (a.toan != b.toan)
-        return a.toan > b.toan;
+    if (scoreA != scoreB)
+        return scoreA > scoreB;
+
+    if (a.score[TOAN] != b.score[TOAN])
+        return a.score[TOAN] > b.score[TOAN];
 
     return a.sbd < b.sbd;
 }
