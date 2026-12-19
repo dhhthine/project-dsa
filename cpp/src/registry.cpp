@@ -2,10 +2,9 @@
 // B and C only ever touch the marked table below (one line per algorithm).
 
 #include "registry.h"
-
 #include <algorithm>
-
 #include "order.h"
+#include "sorts_fast.h"
 
 namespace {
 
@@ -22,8 +21,13 @@ void stdSort(Record* a, int n) { std::sort(a, a + n, before); }
 //   {"quick-median3", quickSortMedian3, "C", "Quick sort, median-of-3 pivot"},
 const AlgoEntry TABLE[] = {
     {"std", stdSort, "A", "std::sort baseline (reference only)"},
+
     // ---- B: add your lines below ----
-    // ---- C: add your lines below ----
+
+    // Quick Sort - Member C
+    {"quick-first", quickSortFirst, "C", "Quick sort, first pivot"},
+    {"quick-median3", quickSortMedian3, "C", "Quick sort, median-of-three pivot"},
+    {"quick-random", quickSortRandom, "C", "Quick sort, random pivot"},
 };
 
 }  // namespace
