@@ -9,6 +9,7 @@
 #pragma once
 
 #include "record.h"
+#include "admission.h"
 
 // Time O(1) (9 subjects), Space O(1). Sum of the subjects taken, in hundredths; NO_SCORE is skipped.
 inline int totalScore(const Record& r) {
@@ -32,4 +33,21 @@ inline bool isSortedByBefore(const Record* a, int n) {
     for (int i = 1; i < n; ++i)
         if (before(a[i], a[i - 1])) return false;
     return true;
+}
+
+// Time: O(1) for fixed-width IDs | Space: O(1)
+inline bool beforeAdmission(const Record& x,
+                            const Record& y,
+                            const Block& block) {
+
+    const int sx = admissionScore(x, block);
+    const int sy = admissionScore(y, block);
+
+    if (sx != sy)
+        return sx > sy;
+
+    if (x.score[TOAN] != y.score[TOAN])
+        return x.score[TOAN] > y.score[TOAN];
+
+    return x.sbd < y.sbd;
 }
