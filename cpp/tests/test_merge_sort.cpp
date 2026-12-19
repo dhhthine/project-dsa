@@ -101,5 +101,59 @@ int main() {
         "stability"
     );
 
+    // Test 7: Already sorted by total score
+    Record sorted[] = {
+        makeRecord("01000003", "An", 900, 800, 800),
+        makeRecord("01000002", "Binh", 800, 800, 800),
+        makeRecord("01000001", "Chi", 700, 800, 800)
+    };
+
+    c = {};
+
+    mergeSort(sorted, 3, c);
+
+    errors += check(
+        sorted[0].name == "An" &&
+        sorted[1].name == "Binh" &&
+        sorted[2].name == "Chi",
+        "already sorted"
+    );
+
+    // Test 8: Reverse order
+    Record reversed[] = {
+        sorted[2],
+        sorted[1],
+        sorted[0]
+    };
+
+    c = {};
+
+    mergeSort(reversed, 3, c);
+
+    errors += check(
+        reversed[0].name == "An" &&
+        reversed[1].name == "Binh" &&
+        reversed[2].name == "Chi",
+        "reversed"
+    );
+
+    // Test 9: Equal keys must preserve the original order
+    Record equal[] = {
+        makeRecord("01000001", "Z", 800, 800, 800),
+        makeRecord("01000001", "A", 800, 800, 800),
+        makeRecord("01000001", "M", 800, 800, 800)
+    };
+
+    c = {};
+
+    mergeSort(equal, 3, c, a00);
+
+    errors += check(
+        equal[0].name == "Z" &&
+        equal[1].name == "A" &&
+        equal[2].name == "M",
+        "all equal keys - stable"
+    );
+
     return errors == 0 ? 0 : 1;
 }
