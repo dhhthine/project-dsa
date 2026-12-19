@@ -28,8 +28,16 @@ int main() {
     int errors = 0;
     Counters c{};
 
+    // Get admission block A00
+    const Block* a00 = findBlock("A00");
+
+    if (a00 == nullptr) {
+        std::cerr << "Block A00 not found!\n";
+        return 1;
+    }
+
     // Test 1: Empty array
-    mergeSort(nullptr, 0, c);
+    mergeSort(nullptr, 0, c, a00);
 
     errors += check(
         c.comparisons == 0,
@@ -39,7 +47,7 @@ int main() {
     // Test 2: Single element
     Record one = makeRecord("01000001", "An", 700, 800, 900);
 
-    mergeSort(&one, 1, c);
+    mergeSort(&one, 1, c, a00);
 
     errors += check(
         one.name == "An" && c.comparisons == 0,
@@ -52,7 +60,7 @@ int main() {
         makeRecord("01000002", "Binh", 700, 900, 900)
     };
 
-    mergeSort(pair, 2, c);
+	mergeSort(pair, 2, c, a00);
 
     errors += check(
         pair[0].name == "Binh" &&
@@ -77,7 +85,7 @@ int main() {
 
     c = Counters{};
 
-    mergeSort(a, 5, c);
+    mergeSort(a, 5, c, a00);
 
     errors += check(
         a[0].name == "Minh" &&
