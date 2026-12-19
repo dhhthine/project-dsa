@@ -28,6 +28,9 @@ const AlgoEntry TABLE[] = {
     {"quick-first", quickSortFirst, "C", "Quick sort, first pivot"},
     {"quick-median3", quickSortMedian3, "C", "Quick sort, median-of-three pivot"},
     {"quick-random", quickSortRandom, "C", "Quick sort, random pivot"},
+    
+    // Introsort - Member C
+    {"intro", introSortCli, "C", "Introsort"},
 };
 
 }  // namespace
