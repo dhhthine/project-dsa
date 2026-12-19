@@ -2,7 +2,7 @@
 
 #include "record.h"
 #include "counters.h"
+#include "order.h"
 
-bool ranksBefore(const Record& a, const Record& b);
-
-void mergeSort(Record* a, int n, Counters& c);
+void mergeSort(Record* a, int n, Counters& c,
+               const Block* block = nullptr);
