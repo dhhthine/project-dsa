@@ -124,12 +124,82 @@ static int choosePivot(const Record* a, int left, int right,
     return y;
 }
 
-// Time: O(n) best, O(n log n) average, O(n^2) worst
-// Space: O(log n) recursion stack
+// ==================== INTROSORT HELPERS ====================
+
+// Time: O(n) best, O(n^2) average/worst | Space: O(1)
+static void insertionRange(Record* a, int n,
+                           Counters& c, const Block* block) {
+    for (int i = 1; i < n; ++i) {
+        int j = i;
+
+        while (j > 0 && comesBefore(a[j], a[j - 1], c, block)) {
+            swapAt(a, j, j - 1, c);
+            --j;
+        }
+    }
+}
+
+// Time: O(1) best, O(log n) worst | Space: O(1)
+static void siftDown(Record* a, int root, int n,
+                     Counters& c, const Block* block) {
+    while (root < n / 2) {
+        int child = 2 * root + 1;
+
+        // Keep the record that belongs last at the root.
+        if (child + 1 < n &&
+            comesBefore(a[child], a[child + 1], c, block))
+            ++child;
+
+        if (!comesBefore(a[root], a[child], c, block))
+            break;
+
+        swapAt(a, root, child, c);
+
+        root = child;
+    }
+}
+
+// Time: O(n log n) upper bound | Space: O(1)
+static void heapRange(Record* a, int n,
+                      Counters& c, const Block* block) {
+    // Build heap
+    for (int i = n / 2 - 1; i >= 0; --i)
+        siftDown(a, i, n, c, block);
+
+    // Extract elements from heap
+    for (int end = n - 1; end > 0; --end) {
+        swapAt(a, 0, end, c);
+
+        siftDown(a, 0, end, c, block);
+    }
+}
+
+// Time: O(n) best, O(n log n) average, O(n^2) worst for plain Quick Sort
+// Introsort worst: O(n log n) | Stack: O(log n) for both
 static void quickRange(Record* a, int left, int right,
                        Counters& c, PivotStrategy strategy,
-                       const Block* block) {
+                       const Block* block, int depth = -1) {
     while (right - left > 1) {
+
+        // -1 keeps the original Quick Sort behavior.
+        if (depth >= 0) {
+            int size = right - left;
+
+            // Small partition: use Insertion Sort
+            if (size <= 16) {
+                insertionRange(a + left, size, c, block);
+                return;
+            }
+
+            // Depth limit reached: use Heap Sort
+            if (depth == 0) {
+                heapRange(a + left, size, c, block);
+                return;
+            }
+
+            --depth;
+        }
+
         // Copy the pivot because its position may change.
         const Record pivot = a[
             choosePivot(a, left, right, strategy, c, block)
@@ -162,12 +232,12 @@ static void quickRange(Record* a, int left, int right,
         // Recurse on the smaller side.
         // Process the larger side using the loop.
         if (lt - left < right - gt) {
-            quickRange(a, left, lt, c, strategy, block);
+            quickRange(a, left, lt, c, strategy, block, depth);
 
             left = gt;
         }
         else {
-            quickRange(a, gt, right, c, strategy, block);
+            quickRange(a, gt, right, c, strategy, block, depth);
 
             right = lt;
         }
@@ -207,3 +277,29 @@ void quickSortRandom(Record* a, int n) {
 
     quickSort(a, n, c, PivotStrategy::Random);
 }
+
+// ==================== INTROSORT ====================
+
+// Time: O(n) best, O(n log n) average/worst
+// Space: O(log n)
+void introSort(Record* a, int n, Counters& c,
+               const Block* block) {
+    if (n < 2)
+        return;
+
+    int depth = 0;
+
+    for (int k = n; k > 1; k /= 2)
+        depth += 2;
+
+    quickRange(a, 0, n, c, PivotStrategy::First, block, depth);
+}
+
+// Time: O(n) best, O(n log n) average/worst
+// Space: O(log n)
+void introSortCli(Record* a, int n) {
+    Counters c;
+
+    introSort(a, n, c);
+}
+
