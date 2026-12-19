@@ -3,6 +3,8 @@
 #include <utility>
 #include <vector>
 
+// ==================== MERGE SORT ====================
+
 // Time: O(n) | Space: O(1) beyond shared buffer
 static void mergeRanges(Record* a, Record* temp,
                         int left, int mid, int right,
