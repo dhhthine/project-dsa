@@ -22,3 +22,8 @@ void quickSort(Record* a, int n, Counters& c,
 void quickSortFirst(Record* a, int n);
 void quickSortMedian3(Record* a, int n);
 void quickSortRandom(Record* a, int n);
+// Introsort
+void introSort(Record* a, int n, Counters& c,
+               const Block* block = nullptr);
+
+void introSortCli(Record* a, int n);
