@@ -49,9 +49,8 @@ bool HashTable::insert(const std::string& key, int value) {
     for (Node* p = buckets_[h % buckets_.size()]; p != nullptr; p = p->next)
         if (p->hash == h && p->key == key) return false;       // already there
 
-    if (static_cast<double>(size_ + 1) > maxLoad_ * static_cast<double>(buckets_.size()))
-        rehash(buckets_.size() * 2);                           // too full: double the buckets
-
+        while (static_cast<double>(size_ + 1) > maxLoad_ * static_cast<double>(buckets_.size()))
+        rehash(buckets_.size() * 2);                           // too full: double the buckets (repeat if still too full)
     const std::size_t idx = h % buckets_.size();               // recompute: the size may have changed
     buckets_[idx] = new Node{key, value, h, buckets_[idx]};    // new node goes to the FRONT of the chain: O(1)
     ++size_;

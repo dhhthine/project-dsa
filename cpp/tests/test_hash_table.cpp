@@ -93,7 +93,16 @@ static void test_table_grows_and_stays_under_max_load() {
     CHECK(alwaysUnder);
     CHECK(t.bucketCount() > startBuckets);
 }
-
+static void test_small_max_load_is_respected() {
+    HashTable t(1, 0.1);                              // tiny threshold: one doubling is not enough
+    bool alwaysUnder = true;
+    for (int i = 0; i < 2000; ++i) {
+        t.insert(sbdOf(i), i);
+        if (t.loadFactor() > 0.1) alwaysUnder = false;
+    }
+    CHECK(alwaysUnder);
+    CHECK(*t.find(sbdOf(1999)) == 1999);
+}
 static void test_load_factor_value() {
     HashTable t(8, 10.0);                             // never grows
     for (int i = 0; i < 4; ++i) t.insert(sbdOf(i), i);
@@ -194,6 +203,7 @@ int main() {
         {"empty string key", test_empty_string_key},
         {"20000 keys all found after growth", test_many_keys_all_found_after_growth},
         {"grows and stays under max load", test_table_grows_and_stays_under_max_load},
+        {"small max load is respected", test_small_max_load_is_respected},
         {"load factor value", test_load_factor_value},
         {"all keys in one chain", test_all_keys_in_one_chain},
         {"chain lengths add up", test_chain_lengths_add_up},
