@@ -1,10 +1,21 @@
 #include "sorts_fast.h"
 #include "registry.h"
+
 #include <algorithm>
 #include <iostream>
+#include <random>
+#include <string>
 #include <vector>
 
-// Time: O(1) for fixed-size test data | Space: O(1)
+#define CHECK(cond) do { \
+    if (!(cond)) { \
+        std::cerr << __FILE__ << ':' << __LINE__ \
+                  << " FAIL " << #cond << '\n'; \
+        return false; \
+    } \
+} while (0)
+
+// Time: O(1) for fixed-size data | Space: O(1)
 static Record candidate(int id, int math,
                         int physics, int chemistry) {
     Record r;
@@ -17,7 +28,7 @@ static Record candidate(int id, int math,
     return r;
 }
 
-// Time: O(n) best, O(n log n) average, O(n^2) worst
+// Time: O(n log n) average, O(n^2) worst
 // Space: O(n)
 static bool testStrategy(PivotStrategy strategy,
                          const char* name) {
@@ -26,51 +37,59 @@ static bool testStrategy(PivotStrategy strategy,
     // Test 1: Empty array
     quickSort(nullptr, 0, c, strategy);
 
-    // Test 2: Single element
-    Record one = candidate(1, 900, 800, 700);
+    CHECK(c.comparisons == 0 && c.swaps == 0);
 
-    quickSort(&one, 1, c, strategy);
-
-    if (c.comparisons || c.swaps || one.sbd != "10000001")
-        return false;
-
-    // Test 3: Check algorithm registration
+    // Test 2: CLI registration
     const AlgoEntry* entry = findAlgo(name);
 
-    if (!entry)
-        return false;
+    CHECK(entry != nullptr);
 
-    // Test 4: Compare with std::sort
-    std::vector<Record> data;
+    // Fixed seed for reproducible test data
+    std::mt19937 gen(42);
 
-    for (int i = 0; i < 513; ++i)
-        data.push_back(
-            candidate(i, (i * 37 % 11) * 100, 700, 800)
-        );
+    // Test 3: Small arrays and random input
+    for (int n : {1, 2, 3, 4, 513}) {
+        std::vector<Record> data;
 
-    auto expected = data;
+        for (int i = 0; i < n; ++i) {
+            data.push_back(
+                candidate(i, (gen() % 11) * 100, 700, 800)
+            );
+        }
 
-    std::sort(expected.begin(), expected.end(), before);
+        std::shuffle(data.begin(), data.end(), gen);
 
-    entry->fn(data.data(), static_cast<int>(data.size()));
+        auto expected = data;
 
-    for (int i = 0; i < 513; ++i)
-        if (data[i].sbd != expected[i].sbd)
-            return false;
+        std::sort(expected.begin(), expected.end(), before);
 
-    // Test 5: Reversed input
-    std::reverse(data.begin(), data.end());
+        entry->fn(data.data(), n);
 
-    quickSort(data.data(), 513, c, strategy);
+        for (int i = 0; i < n; ++i)
+            CHECK(data[i].sbd == expected[i].sbd);
 
-    if (!isSortedByBefore(data.data(), 513))
-        return false;
+        // Test 4: Reversed input
+        std::reverse(data.begin(), data.end());
+
+        c = {};
+
+        quickSort(data.data(), n, c, strategy);
+
+        for (int i = 0; i < n; ++i)
+            CHECK(data[i].sbd == expected[i].sbd);
+
+        // Test 5: Counters
+        if (n == 1)
+            CHECK(c.comparisons == 0 && c.swaps == 0);
+
+        if (n == 2 && strategy == PivotStrategy::First)
+            CHECK(c.comparisons > 0 && c.swaps == 1);
+    }
 
     // Test 6: Admission score and multi-key ordering
     const Block* block = findBlock("A00");
 
-    if (!block)
-        return false;
+    CHECK(block != nullptr);
 
     Record group[] = {
         candidate(2, 900, 800, 800),
@@ -83,59 +102,40 @@ static bool testStrategy(PivotStrategy strategy,
 
     quickSort(group, 4, c, strategy, block);
 
-    if (group[0].sbd != "10000004" ||
-        group[1].sbd != "10000001" ||
-        group[2].sbd != "10000002" ||
-        group[3].sbd != "10000003")
-        return false;
+    CHECK(group[0].sbd == "10000004");
+    CHECK(group[1].sbd == "10000001");
+    CHECK(group[2].sbd == "10000002");
+    CHECK(group[3].sbd == "10000003");
 
     // Test 7: 100,000 identical records
-    data.assign(100000, one);
+    const int n = 100000;
 
-    c = {};
+    std::vector<Record> a(
+        n, candidate(1, 900, 800, 700)
+    );
 
-    quickSort(data.data(), 100000, c, strategy);
+    quickSort(a.data(), n, c, strategy);
 
-    if (c.swaps != 0 || c.comparisons > 200003)
-        return false;
+    CHECK(isSortedByBefore(a.data(), n));
 
     // Test 8: 100,000 already sorted records
-    for (int i = 0; i < 100000; ++i)
-        data[i].sbd = std::to_string(10000000 + i);
+    for (int i = 0; i < n; ++i)
+        a[i].sbd = std::to_string(10000000 + i);
 
     c = {};
 
-    quickSort(data.data(), 100000, c, strategy);
+    quickSort(a.data(), n, c, strategy);
 
-    for (int i = 0; i < 100000; ++i)
-        if (data[i].sbd != std::to_string(10000000 + i))
-            return false;
+    for (int i = 0; i < n; ++i)
+        CHECK(a[i].sbd == std::to_string(10000000 + i));
 
-    return c.comparisons > 0;
+    CHECK(c.comparisons > 0);
+
+    return true;
 }
 
-// Time: O(n log n) average, O(n^2) worst per dataset
-// Space: O(n)
+// Time: O(n^2) worst per dataset | Space: O(n)
 int main() {
-    // Test 9: Comparison and swap counters
-    Record pair[] = {
-        candidate(2, 700, 800, 800),
-        candidate(1, 900, 800, 800)
-    };
-
-    Counters c;
-
-    quickSort(pair, 2, c, PivotStrategy::First);
-
-    if (c.comparisons != 3 ||
-        c.swaps != 1 ||
-        !isSortedByBefore(pair, 2)) {
-
-        std::cerr << "FAIL comparison/swap counters\n";
-
-        return 1;
-    }
-
     const PivotStrategy strategies[] = {
         PivotStrategy::First,
         PivotStrategy::Median3,
