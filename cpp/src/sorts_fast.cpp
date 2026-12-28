@@ -89,15 +89,14 @@ static void swapAt(Record* a, int i, int j, Counters& c) {
 // Range: [left, right)
 static int choosePivot(const Record* a, int left, int right,
                        PivotStrategy strategy,
-                       Counters& c, const Block* block) {
+                       Counters& c, const Block* block,
+                       std::minstd_rand& rng) {
     // Strategy 1: First element
     if (strategy == PivotStrategy::First)
         return left;
 
-    // Strategy 2: Random pivot
+    // Strategy 2: Random pivot with fixed seed
     if (strategy == PivotStrategy::Random) {
-        static thread_local std::mt19937 rng(std::random_device{}());
-
         return std::uniform_int_distribution<int>(
             left, right - 1
         )(rng);
@@ -111,7 +110,6 @@ static int choosePivot(const Record* a, int left, int right,
     int y = left + (right - left) / 2;
     int z = right - 1;
 
-    // Order the three indices without moving records.
     if (comesBefore(a[y], a[x], c, block))
         std::swap(x, y);
 
@@ -124,67 +122,78 @@ static int choosePivot(const Record* a, int left, int right,
     return y;
 }
 
-// Time: O(n) best, O(n log n) average, O(n^2) worst
+// Time: O(n) | Space: O(1)
+// Hoare partition on [left, right)
+static int partitionHoare(Record* a, int left, int right,
+                          int pivot, Counters& c,
+                          const Block* block) {
+    swapAt(a, left, pivot, c);
+
+    const Record key = a[left];
+
+    int i = left;
+    int j = right - 1;
+
+    while (true) {
+        while (comesBefore(a[i], key, c, block))
+            ++i;
+
+        while (comesBefore(key, a[j], c, block))
+            --j;
+
+        if (i >= j)
+            return j + 1;
+
+        swapAt(a, i, j, c);
+
+        ++i;
+        --j;
+    }
+}
+
+// Time: O(n log n) best/average, O(n^2) worst
 // Space: O(log n) recursion stack
 static void quickRange(Record* a, int left, int right,
                        Counters& c, PivotStrategy strategy,
-                       const Block* block) {
+                       const Block* block,
+                       std::minstd_rand& rng) {
     while (right - left > 1) {
-        // Copy the pivot because its position may change.
-        const Record pivot = a[
-            choosePivot(a, left, right, strategy, c, block)
-        ];
+        int pivot = choosePivot(
+            a, left, right, strategy, c, block, rng
+        );
 
-        int lt = left;
-        int i = left;
-        int gt = right;
+        int p = partitionHoare(
+            a, left, right, pivot, c, block
+        );
 
-        // Three-way partition
-        while (i < gt) {
-            if (comesBefore(a[i], pivot, c, block)) {
-                swapAt(a, lt, i, c);
+        // Recurse on the smaller partition.
+        // Process the larger partition using the loop.
+        if (p - left < right - p) {
+            quickRange(a, left, p, c, strategy, block, rng);
 
-                ++lt;
-                ++i;
-            }
-            else if (comesBefore(pivot, a[i], c, block)) {
-                --gt;
-
-                swapAt(a, i, gt, c);
-
-                // The new element at i still needs checking.
-            }
-            else {
-                ++i;
-            }
-        }
-
-        // Recurse on the smaller side.
-        // Process the larger side using the loop.
-        if (lt - left < right - gt) {
-            quickRange(a, left, lt, c, strategy, block);
-
-            left = gt;
+            left = p;
         }
         else {
-            quickRange(a, gt, right, c, strategy, block);
+            quickRange(a, p, right, c, strategy, block, rng);
 
-            right = lt;
+            right = p;
         }
     }
 }
 
-// Time: O(n) best, O(n log n) average, O(n^2) worst
+// Time: O(n log n) best/average, O(n^2) worst
 // Space: O(log n)
 void quickSort(Record* a, int n, Counters& c,
                PivotStrategy strategy, const Block* block) {
     if (n < 2)
         return;
 
-    quickRange(a, 0, n, c, strategy, block);
+    std::minstd_rand rng(42);
+
+    quickRange(a, 0, n, c, strategy, block, rng);
 }
 
-// Time: O(n) best, O(n log n) average, O(n^2) worst
+// Time: O(n log n) best/average, O(n^2) worst
 // Space: O(log n)
 void quickSortFirst(Record* a, int n) {
     Counters c;
@@ -192,7 +201,7 @@ void quickSortFirst(Record* a, int n) {
     quickSort(a, n, c, PivotStrategy::First);
 }
 
-// Time: O(n) best, O(n log n) average, O(n^2) worst
+// Time: O(n log n) best/average, O(n^2) worst
 // Space: O(log n)
 void quickSortMedian3(Record* a, int n) {
     Counters c;
@@ -200,7 +209,7 @@ void quickSortMedian3(Record* a, int n) {
     quickSort(a, n, c, PivotStrategy::Median3);
 }
 
-// Time: O(n) best, O(n log n) expected, O(n^2) worst
+// Time: O(n log n) best/average, O(n^2) worst
 // Space: O(log n)
 void quickSortRandom(Record* a, int n) {
     Counters c;
