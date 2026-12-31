@@ -5,7 +5,7 @@
 #include <algorithm>
 #include "order.h"
 #include "sorts_fast.h"
-
+#include "radix.h"
 namespace {
 
 // Baseline from the STL. Allowed ONLY as a reference to compare against (README rule 10.1).
@@ -21,7 +21,7 @@ void stdSort(Record* a, int n) { std::sort(a, a + n, before); }
 //   {"quick-median3", quickSortMedian3, "C", "Quick sort, median-of-3 pivot"},
 const AlgoEntry TABLE[] = {
     {"std", stdSort, "A", "std::sort baseline (reference only)"},
-
+    {"radix", radixSort, "A", "Radix sort (LSD): sbd, then total score"},
     // ---- B: add your lines below ----
 
     // Quick Sort - Member C
