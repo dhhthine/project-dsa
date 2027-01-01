@@ -254,6 +254,27 @@ pip install -r requirements.txt
 python data_gen.py --n 1000000 --seed 42 --out ../data/exam_1m.csv
 python benchmark.py
 streamlit run app.py
+## Tests / Chạy kiểm thử
+
+One command from the project root (configure, build, run every test):
+*Một lệnh ở thư mục gốc (cấu hình, build, chạy toàn bộ test):*
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_tests.ps1
+```
+
+Needs CMake, g++ (MinGW) in PATH. / *Cần có CMake và g++ (MinGW) trong PATH.*
+
+| Test file (`cpp/tests/`) | Module |
+|---|---|
+| `test_csv_io.cpp` | CSV reader/writer |
+| `test_hash_table.cpp` | Hash table |
+| `test_radix.cpp` | Radix sort |
+| `test_admission.cpp`, `test_order_admission.cpp`, `test_rank.cpp` | Admission queries, ranking, cut-off |
+| `test_cli.cpp` | Command line and algorithm menu |
+
+Edge cases covered include empty input, malformed lines, duplicate keys, ties at the cut-off and a quota larger than the number of candidates.
+*Có kiểm tra ca biên: dữ liệu rỗng, dòng lỗi, khóa trùng, hòa điểm ở điểm chuẩn, chỉ tiêu lớn hơn số thí sinh.*
 ```
 
 ---
