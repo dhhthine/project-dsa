@@ -38,8 +38,7 @@ void passesBySbd(const Record* a, std::vector<int>& order, std::vector<int>& tmp
     const std::size_t n = order.size();
     std::size_t longest = 0;
     for (std::size_t i = 0; i < n; ++i)
-        if (a[i].sbd.size() > longest) longest = a[i].sbd.size();
-
+                if (a[order[i]].sbd.size() > longest) longest = a[order[i]].sbd.size();
     std::vector<unsigned char> digit(n);
     for (std::size_t pos = longest; pos-- > 0;) {
         for (std::size_t j = 0; j < n; ++j) {
@@ -109,4 +108,37 @@ void radixSort(Record* a, int n) {
     passesBySbd(a, order, tmp);              // least important key first ...
     passesByTotalScoreDesc(a, order, tmp);   // ... most important key last
     applyOrder(a, n, order);
+}
+
+// Time O((L + 3) * (n + k)), L = longest sbd, k = 256; Space O(n + k).
+// Same idea as radixSort, on the positions of the eligible candidates only: sort by sbd first
+// (the least important key), then by one number that holds BOTH admission score and Toan.
+std::vector<int> radixRankByBlock(const std::vector<Record>& records, const Block& block) {
+    std::vector<int> order = filterByBlock(records, block);    // only those who have a score for the block
+    const std::size_t n = order.size();
+    if (n < 2) return order;
+
+    std::vector<int> tmp(n);
+    passesBySbd(records.data(), order, tmp);
+
+    // key = (4000 - score) * 1002 + (1000 - toan): a SMALL key means a better candidate.
+    // toan is -1 (NO_SCORE) .. 1000, so (1000 - toan) is 0 .. 1001 and never reaches the next score.
+    // The largest key is about 4.01 million < 256 * 256 * 256, so 3 passes (d = 3) are enough.
+    std::vector<std::uint32_t> key(records.size(), 0);
+    for (std::size_t j = 0; j < n; ++j) {
+        const Record& r = records[order[j]];
+        int score = admissionScore(r, block);
+        if (score > MAX_ADMISSION_SCORE) score = MAX_ADMISSION_SCORE;   // only for data that broke 0..10
+        int toan = r.score[TOAN];
+        if (toan > MAX_SCORE) toan = MAX_SCORE;
+        key[order[j]] = static_cast<std::uint32_t>((MAX_ADMISSION_SCORE - score) * (MAX_SCORE + 2) +
+                                                   (MAX_SCORE - toan));
+    }
+    std::vector<unsigned char> digit(n);
+    for (int shift = 0; shift <= 16; shift += 8) {              // low byte first
+        for (std::size_t j = 0; j < n; ++j)
+            digit[j] = static_cast<unsigned char>((key[order[j]] >> shift) & 0xFF);
+        if (countingPass(order, tmp, digit)) order.swap(tmp);
+    }
+    return order;
 }
